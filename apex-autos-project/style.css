@@ -1,0 +1,192 @@
+/* Import 'Inter' - The industry standard for official, premium corporate tech and auto sites */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+body {
+  /* Official websites use clean, no-nonsense sans-serif stacks for maximum readability */
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+  margin: 0;
+  padding: 0;
+  line-height: 1.85; 
+  font-size: 20px; /* Kept the large, clear text size */
+  background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url('https://images.unsplash.com/photo-1503376780353-7e6692767b70') no-repeat center center fixed; 
+  background-size: cover;
+  color: #ffffff; 
+  -webkit-font-smoothing: antialiased; /* Makes fonts look sharper on Mac/iOS screens */
+  -moz-osx-font-smoothing: grayscale;
+}
+
+header {
+  background: rgba(0,0,0,0.75);
+  padding: 3.5rem 0; 
+  text-align: center;
+  border-bottom: 1px solid rgba(255,255,255,0.08); /* Subtle official divider line */
+}
+
+header h1 {
+  font-size: 56px; 
+  font-weight: 800; 
+  letter-spacing: -1px; /* Slight negative letter-spacing gives headers an expensive, editorial look */
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  background: rgba(10,10,10,0.95); 
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+nav a {
+  color: #fff;
+  padding: 22px 36px; 
+  text-decoration: none;
+  font-weight: 600; /* Medium-bold for premium navigation */
+  font-size: 18px; 
+  letter-spacing: -0.2px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+nav a:hover {
+  background: #f4c542;
+  color: #000;
+}
+
+.container {
+  padding: 60px 24px;
+  max-width: 1250px; 
+  margin: auto;
+}
+
+.section {
+  margin-bottom: 45px;
+  background: rgba(15, 15, 15, 0.9); /* Solid, dark background to make the white text incredibly crisp */
+  padding: 50px; /* Massive breathing room inside the cards */
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7); /* Deep premium shadow */
+  border: 1px solid rgba(255, 255, 255, 0.05); /* Soft premium border */
+}
+
+h2 {
+  color: #f4c542;
+  font-size: 36px; /* Commandingly large header font */
+  font-weight: 800;
+  margin-top: 0;
+  margin-bottom: 24px;
+  text-transform: uppercase; 
+  letter-spacing: 0.5px;
+}
+
+/* Enhances paragraph text inside sections */
+.section p {
+  font-size: 20px; 
+  font-weight: 400; /* Clean, light weight text for reading comfort */
+  color: #e5e5e5; /* Softened off-white to prevent screen glare */
+}
+
+/* Enhances list items under "Our Services" */
+.section ul {
+  padding-left: 24px;
+}
+
+.section li {
+  font-size: 20px; 
+  margin-bottom: 14px;
+  font-weight: 400;
+}
+
+.cars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); /* Broad card grid layout */
+  gap: 30px;
+}
+
+.car {
+  background: #161616;
+  border-radius: 12px;
+  overflow: hidden;
+  text-align: center;
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 6px 14px; 
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.available {
+  background: #10b981; /* Modern corporate green */
+  color: #fff;
+}
+
+.sold {
+  background: #ef4444; /* Modern corporate red */
+  color: #fff;
+}
+
+.leased {
+  background: #f59e0b; /* Professional corporate amber */
+  color: #000; 
+}
+
+.car img {
+  width: 100%;
+  height: 230px; 
+  object-fit: cover;
+  display: block;
+}
+
+.car-card {
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.btn {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 14px 40px; /* Very broad, official look button styles */
+  background: #f4c542;
+  color: #000;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 18px; 
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); /* Ultra smooth ease */
+}
+
+.btn:hover {
+  background: #fff;
+  transform: translateY(-3px); 
+  box-shadow: 0 5px 15px rgba(255, 255, 255, 0.2);
+}
+
+.whatsapp {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  background: #25D366;
+  color: #fff;
+  padding: 18px; 
+  border-radius: 50%;
+  font-size: 26px;
+  text-decoration: none;
+  z-index: 1000; 
+  box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4);
+}
+
+footer {
+  background: #0a0a0a;
+  text-align: center;
+  padding: 40px;
+  font-size: 15px;
+  color: #737373;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">Apex Autos Showroom</title>
+    
+    <!-- Your Original Stylesheet (Runs everything) -->
+    <link rel="stylesheet" href="showroom.css">
+    <link rel="icon" href="images/exhibition-hall.jpg">
+
+    <!-- Clean Layout Constraints Only For The Two-Column Detail View -->
+    <style>
+        /* ADDED: Global body background style using your exhibition-hall image */
+        body {
+            background: linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.85)), 
+                        url('images/exhibition-hall\ 2.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff; /* Ensures text stays highly visible against the dark background overlay */
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        #details-view-page {
+            display: none; /* Kept hidden on start up until triggered */
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        /* Reconstructed Side-by-Side Dashboard Grid Split */
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 40px;
+            margin-top: 30px;
+        }
+
+        /* INTUITIVE ON-DEMAND CONTROLLED ZOOM FRAME */
+        .large-showcase-frame {
+            width: 100%;
+            border-radius: 14px;
+            overflow: hidden; /* Keeps the zoom bounded inside the frame */
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            cursor: zoom-in; /* Let's users know they can click to expand details */
+            position: relative;
+            background: #000;
+            /* Prevents dragging the image file accidentally while holding click */
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        /* Base image styling layout rules */
+        .large-showcase-frame img {
+            width: 100%;
+            height: auto;
+            display: block;
+            -webkit-user-drag: none;
+            /* Smooth transitions for snapping in and out of zoom states */
+            transition: transform 0.25s cubic-bezier(0.25, 1, 0.5, 1); 
+        }
+
+        /* Dynamic active state class controlled exclusively by JavaScript */
+        .large-showcase-frame.is-zoomed img {
+            transform: scale(2.5); /* Deep magnification scale factor */
+            transition: transform 0.08s ease-out; /* Keeps live cursor tracking highly responsive */
+        }
+
+        .specs-panel {
+            background: rgba(255, 255, 255, 0.05); /* Slightly increased opacity for contrast */
+            padding: 40px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            backdrop-filter: blur(10px); /* Gives a premium frosted glass effect over the background */
+        }
+
+        .large-price-tag {
+            font-size: 36px;
+            font-weight: 800;
+            margin: 15px 0 25px 0;
+        }
+
+        /* Technical Specification Data Layout Table */
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        .spec-table tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .spec-table td {
+            padding: 16px 0;
+            font-size: 18px;
+        }
+
+        .spec-label { 
+            color: #ccc; /* Brightened up slightly for better readability over imagery */
+            font-weight: 500; 
+        }
+
+        .spec-value { 
+            text-align: right; 
+            font-weight: 700; 
+        }
+
+        /* Description Box Positioned Directly Underneath Both Columns */
+        .description-box {
+            grid-column: 1 / -1;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px;
+            border-radius: 14px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .description-box p {
+            font-size: 19px;
+            line-height: 1.8;
+        }
+
+        /* Utility button style variations */
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            margin-top: 15px;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsiveness: Stacks nicely into 1 column on mobile phones */
+        @media (max-width: 900px) {
+            .details-grid { 
+                grid-template-columns: 1fr; 
+                gap: 20px; 
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 1. MAIN SHOWROOM INVENTORY PAGE -->
+<div id="showroom-view-page">
+    <header style="text-align: center; padding: 40px 20px;">
+        <h1 id="dyn-title">Welcome to the Apex Autos Showroom</h1>
+        <p>Luxury • Performance • Excellence</p>
+    </header>
+
+    <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+        
+        <!-- SECTION 1: AVAILABLE VEHICLES -->
+        <h2 class="category-title" style="color: #2ecc71; border-left: 5px solid #2ecc71; padding-left: 10px; margin-top: 40px;">
+            ✓ Available for Purchase
+        </h2>
+        <div class="cars">
+            <!-- 1. Camry -->
+            <div class="car">
+                <span class="badge available">AVAILABLE</span>
+                <div class="image-container" onclick="openCarDetails('Toyota Camry 2020', '₦18,500,000', 'images/TC.avif', 'Foreign Used (Tokunbo)', 'Automatic', 'Petrol', 'Superb fuel economy, standard daily driver comfort setup.')">
+                    <img src="images/TC.avif" alt="Toyota Camry 2020">
+                </div>
+                <div class="car-info">
+                    <p><strong>Toyota Camry 2020</strong></p>
+                    <p>₦18,500,000</p>
+                    <button class="btn" onclick="openCarDetails('Toyota Camry 2020', '₦18,500,000', 'images/TC.avif', 'Foreign Used (Tokunbo)', 'Automatic', 'Petrol', 'Superb fuel economy, standard daily driver comfort setup.')">Enquire</button>
+                </div>
+            </div>
+
+            <!-- 3. Lexus RX 350 -->
+            <div class="car">
+                <span class="badge available">AVAILABLE</span>
+                <div class="image-container" onclick="openCarDetails('Lexus RX 350', '₦28,000,000', 'images/lexus.jpg', 'Foreign Used', 'Automatic', 'Petrol', 'Highly reliable luxury family SUV, immaculate leather interior, robust handling.')">
+                    <img src="images/lexus.jpg" alt="Lexus RX 350">
+                </div>
+                <div class="car-info">
+                    <p><strong>Lexus RX 350</strong></p>
+                    <p>₦28,000,000</p>
+                    <button class="btn" onclick="openCarDetails('Lexus RX 350', '₦28,000,000', 'images/lexus.jpg', 'Foreign Used', 'Automatic', 'Petrol', 'Highly reliable luxury family SUV, immaculate leather interior, robust handling.')">Enquire</button>
+                </div>
+            </div>
+
+            <!-- 5. Lincoln Navigator -->
+            <div class="car">
+                <span class="badge available">AVAILABLE</span>
+                <div class="image-container" onclick="openCarDetails('Lincoln Navigator', '₦165,000,000', 'images/Lincoln.jfif', 'Foreign Used (Tokunbo)', 'Automatic', 'Petrol', 'Massive Presidential-tier standard sizing, absolute quiet cabin comfort, high status factor.')">
+                    <img src="images/Lincoln.jfif" alt="Lincoln Navigator">
+                </div>
+                <div class="car-info">
+                    <p><strong>Lincoln Navigator</strong></p>
+                    <p>₦165,000,000</p>
+                    <button class="btn" onclick="openCarDetails('Lincoln Navigator', '₦165,000,000', 'images/Lincoln.jfif', 'Foreign Used (Tokunbo)', 'Automatic', 'Petrol', 'Massive Presidential-tier standard sizing, absolute quiet cabin comfort, high status factor.')">Enquire</button>
+                </div>
+            </div>
+
+            <!-- 9. McLaren Senna -->
+            <div class="car">
+                <span class="badge available">AVAILABLE</span>
+                <div class="image-container" onclick="openCarDetails('McLaren Senna', '₦200,000,000', 'images/mclaren10.webp', 'Collector Grade (Mint)', '7-Speed Dual-Clutch', 'Petrol Twin-Turbo V8', 'Pure hypercar raw track focus. Engineered explicitly to slice down lap records with hyper aerodynamic active wings.')">
+                    <img src="images/mclaren10.webp" alt="McLaren Senna">
+                </div>
+                <div class="car-info">
+                    <p><strong>McLaren Senna</strong></p>
+                    <p>₦200,000,000</p>
+                    <button class="btn" onclick="openCarDetails('McLaren Senna', '₦200,000,000', 'images/mclaren10.webp', 'Collector Grade (Mint)', '7-Speed Dual-Clutch', 'Petrol Twin-Turbo V8', 'Pure hypercar raw track focus. Engineered explicitly to slice down lap records with hyper aerodynamic active wings.')">Enquire</button>
+                </div>
+            </div>
+
+            <!-- 11. Lamborghini Aventador -->
+            <div class="car">
+                <span class="badge available">AVAILABLE</span>
+                <div class="image-container" onclick="openCarDetails('Lamborghini Aventador', '₦550,000,000', 'images/Aventador.jpg', 'Foreign Used (Low Mileage)', '7-Speed ISR Automatic', 'Petrol V12', 'Iconic scissor-door Italian dynamic supercar. Emits a roaring performance audio exhaust profile.')">
+                    <img src="images/Aventador.jpg" alt="Lamborghini Aventador">
+                </div>
+                <div class="car-info">
+                    <p><strong>Lamborghini Aventador</strong></p>
+                    <p>₦550,000,000</p>
+                    <button class="btn" onclick="openCarDetails('Lamborghini Aventador', '₦550,000,000', 'images/Aventador.jpg', 'Foreign Used (Low Mileage)', '7-Speed ISR Automatic', 'Petrol V12', 'Iconic scissor-door Italian dynamic supercar. Emits a roaring performance audio exhaust profile.')">Enquire</button>
+                </div>
+            </div>
+
+            <!-- 12. Dodge Challenger -->
+            <div class="car">
+                <span class="badge available">AVAILABLE</span>
+                <div class="image-container" onclick="openCarDetails('2020 Dodge Challenger', '₦25,000,000', 'images/challenger.jfif', 'Foreign Used (Tokunbo)', 'Automatic', 'Petrol', 'Classic widebody coupe stance. High structural highway touring stability.')">
+                    <img src="images/challenger.jfif" alt="2020 Dodge Challenger">
+                </div>
+                <div class="car-info">
+                    <p><strong>2020 Dodge Challenger</strong></p>
+                    <p>₦25,000,000</p>
+                    <button class="btn" onclick="openCarDetails('2020 Dodge Challenger', '₦25,000,000', 'images/challenger.jfif', 'Foreign Used (Tokunbo)', 'Automatic', 'Petrol', 'Classic widebody coupe stance. High structural highway touring stability.')">Enquire</button>
+                </div>
+            </div>
+
+            <!-- 13. Bugatti Chiron -->
+            <div class="car">
+                <span class="badge available">AVAILABLE</span>
+                <div class="image-container" onclick="openCarDetails('Bugatti Chiron', '₦4,170,000,000', 'images/Bugatti.avif', 'Pristine Showroom State', '7-Speed Dual-Clutch', 'Petrol Quad-Turbo W16', 'The absolute pinnacle of high-velocity luxury hyper engineering. 1500+ horsepower masterpiece design.')">
+                    <img src="images/Bugatti.avif" alt="Bugatti Chiron">
+                </div>
+                <div class="car-info">
+                    <p><strong>Bugatti Chiron</strong></p>
+                    <p>₦4,170,000,000</p>
+                    <button class="btn" onclick="openCarDetails('Bugatti Chiron', '₦4,170,000,000', 'images/Bugatti.avif', 'Pristine Showroom State', '7-Speed Dual-Clutch', 'Petrol Quad-Turbo W16', 'The absolute pinnacle of high-velocity luxury hyper engineering. 1500+ horsepower masterpiece design.')">Enquire</button>
+                </div>
+            </div>
+
+            <!-- 15. Mercedes-Benz G-Class -->
+            <div class="car">
+                <span class="badge available">AVAILABLE</span>
+                <div class="image-container" onclick="openCarDetails('Mercedes-Benz G-Class', '₦500,000,000', 'images/Gwagon.jpg', 'Foreign Used (Mint)', '9-Speed Automatic', 'Petrol V8 BiTurbo', 'The iconic status symbol SUV. High utility boxy styling engineered for ultimate presence.')">
+                    <img src="images/Gwagon.jpg" alt="Mercedes-Benz G-Class">
+                </div>
+                <div class="car-info">
+                    <p><strong>Mercedes-Benz G-class</strong></p>
+                    <p>₦500,000,000</p>
+                    <button class="btn" onclick="openCarDetails('Mercedes-Benz G-Class', '₦500,000,000', 'images/Gwagon.jpg', 'Foreign Used (Mint)', '9-Speed Automatic', 'Petrol V8 BiTurbo', 'The iconic status symbol SUV. High utility boxy styling engineered for ultimate presence.')">Enquire</button>
+                </div>
+            </div>
+
+            <!-- 16. Range Rover -->
+            <div class="car">
+                <span class="badge available">AVAILABLE</span>
+                <div class="image-container" onclick="openCarDetails('Range Rover', '₦550,000,000', 'images/Range.jpg', 'Brand New', 'Automatic', 'Petrol Mild-Hybrid', 'Peerless modern British premium craftsmanship. Silent ride profile with high terrain capabilities.')">
+                    <img src="images/Range.jpg" alt="Range Rover">
+                </div>
+                <div class="car-info">
+                    <p><strong>Range-Rover</strong></p>
+                    <p>₦550,000,000</p>
+                    <button class="btn" onclick="openCarDetails('Range Rover', '₦550,000,000', 'images/Range.jpg', 'Brand New', 'Automatic', 'Petrol Mild-Hybrid', 'Peerless modern British premium craftsmanship. Silent ride profile with high terrain capabilities.')">Enquire</button>
+                </div>
+            </div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 50px 0;">
+
+        <!-- SECTION 2: LEASED VEHICLES -->
+        <h2 class="category-title" style="color: #f1c40f; border-left: 5px solid #f1c40f; padding-left: 10px;">
+            ⚿ Premium Fleets on Active Lease
+        </h2>
+        <div class="cars">
+            <!-- 4. Lamborghini Urus -->
+            <div class="car">
+                <span class="badge leased">LEASED</span>
+                <div class="image-container" onclick="openCarDetails('Lamborghini Urus', '₦300,000,000', 'images/Urus.jpg', 'Foreign Used (Custom Built)', 'Automatic / Paddle Shift', 'Petrol (V8 Twin-Turbo)', 'The ultimate Super SUV. Blistering supercar speeds paired with high-end premium ground clearance.')">
+                    <img src="images/Urus.jpg" alt="Lamborghini Urus">
+                </div>
+                <div class="car-info">
+                    <p><strong>Lamborghini Urus</strong></p>
+                    <p>₦300,000,000</p>
+                    <button class="btn" onclick="openCarDetails('Lamborghini Urus', '₦300,000,000', 'images/Urus.jpg', 'Foreign Used (Custom Built)', 'Automatic / Paddle Shift', 'Petrol (V8 Twin-Turbo)', 'The ultimate Super SUV. Blistering supercar speeds paired with high-end premium ground clearance.')">Enquire</button>
+                </div>
+            </div>
+
+            <!-- 7. Lexus RX 450h -->
+            <div class="car">
+                <span class="badge leased">LEASED</span>
+                <div class="image-container" onclick="openCarDetails('Lexus RX 450h', '₦120,000,000', 'images/L450.webp', 'Foreign Used', 'e-CVT Automatic', 'Hybrid (Petrol + Electric)', 'Intelligent eco-conscious luxury performance. Silent battery startups and elite fuel savings.')">
+                    <img src="images/L450.webp" alt="Lexus RX 450h">
+                </div>
+                <div class="car-info">
+                    <p><strong>Lexus RX 450h</strong></p>
+                    <p>₦120,000,000</p>
+                    <button class="btn" onclick="openCarDetails('Lexus RX 450h', '₦120,000,000', 'images/L450.webp', 'Foreign Used', 'e-CVT Automatic', 'Hybrid (Petrol + Electric)', 'Intelligent eco-conscious luxury performance. Silent battery startups and elite fuel savings.')">Enquire</button>
+                </div>
+            </div>
+
+            <!-- 14. BMW M5 -->
+            <div class="car">
+                <span class="badge leased">LEASED</span>
+                <div class="image-container" onclick="openCarDetails('BMW M5', '₦173,000,000', 'images/M5.webp', 'Foreign Used (Tokunbo)', 'M Steptronic Automatic', 'Petrol TwinPower V8', 'The ultimate track-capable four-door executive sedan. High intelligent xDrive AWD systems.')">
+                    <img src="images/M5.webp" alt="BMW M5">
+                </div>
+                <div class="car-info">
+                    <p><strong>BMW M5</strong></p>
+                    <p>₦173,000,000</p>
+                    <button class="btn" onclick="openCarDetails('BMW M5', '₦173,000,000', 'images/M5.webp', 'Foreign Used (Tokunbo)', 'M Steptronic Automatic', 'Petrol TwinPower V8', 'The ultimate track-capable four-door executive sedan. High intelligent xDrive AWD systems.')">Enquire</button>
+                </div>
+            </div>
+
+            <!-- 17. G 63 AMG Brabus -->
+            <div class="car">
+                <span class="badge leased">LEASED</span>
+                <div class="image-container" onclick="openCarDetails('G 63 AMG Brabus', '₦600,000,000', 'images/BrabusB.jpg', 'Foreign Used (Custom Upgrade)', '9G-Tronic Automatic', 'Petrol Tuned V8', 'Special high performance tuning upgrade by Brabus. Custom wide star aerodynamic structural enhancements.')">
+                    <img src="images/BrabusB.jpg" alt="G 63 AMG Brabus">
+                </div>
+                <div class="car-info">
+                    <p><strong>G 63 AMG Brabus</strong></p>
+                    <p>₦600,000,000</p>
+                    <button class="btn" onclick="openCarDetails('G 63 AMG Brabus', '₦600,000,000', 'images/BrabusB.jpg', 'Foreign Used (Custom Upgrade)', '9G-Tronic Automatic', 'Petrol Tuned V8', 'Special high performance tuning upgrade by Brabus. Custom wide star aerodynamic structural enhancements.')">Enquire</button>
+                </div>
+            </div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 50px 0;">
+
+        <!-- SECTION 3: SOLD VEHICLES -->
+        <h2 class="category-title" style="color: #e74c3c; border-left: 5px solid #e74c3c; padding-left: 10px; opacity: 0.7;">
+            ✕ Recently Sold Out
+        </h2>
+        <div class="cars" style="opacity: 0.75;"> <!-- Subtle fade out effect for sold listings -->
+            <!-- 2. Benz -->
+            <div class="car">
+                <span class="badge sold">SOLD</span>
+                <div class="image-container" onclick="openCarDetails('Mercedes Benz C300', '₦32,000,000', 'images/MB.jpg', 'Brand New / Zero Km', 'Automatic', 'Petrol', 'Premium executive luxury, excellent performance, fully loaded interior packages.')">
+                    <img src="images/MB.jpg" alt="Mercedes Benz C300">
+                </div>
+                <div class="car-info">
+                    <p><strong>Mercedes Benz C300</strong></p>
+                    <p>₦32,000,000</p>
+                    <button class="btn" onclick="openCarDetails('Mercedes Benz C300', '₦32,000,000', 'images/MB.jpg', 'Brand New / Zero Km', 'Automatic', 'Petrol', 'Premium executive luxury, excellent performance, fully loaded interior packages.')">Enquire</button>
+                </div>
+            </div>
+
+            <!-- 6. Ferrari Purosangue -->
+            <div class="car">
+                <span class="badge sold">SOLD</span>
+                <div class="image-container" onclick="openCarDetails('Ferrari Purosangue', '₦165,000,000', 'images/Purosangue.jpg', 'Brand New', 'F1 Dual-Clutch', 'Petrol (Naturally Aspirated V12)', 'Ferrari\'s first luxury 4-door performance masterclass. Pure sound fury meets uncompromising daily utility.')">
+                    <img src="images/Purosangue.jpg" alt="Ferrari Purosangue">
+                </div>
+                <div class="car-info">
+                    <p><strong>Ferrari Purosangue</strong></p>
+                    <p>₦165,000,000</p>
+                    <button class="btn" onclick="openCarDetails('Ferrari Purosangue', '₦165,000,000', 'images/Purosangue.jpg', 'Brand New', 'F1 Dual-Clutch', 'Petrol (Naturally Aspirated V12)', 'Ferrari\'s first luxury 4-door performance masterclass. Pure sound fury meets uncompromising daily utility.')">Enquire</button>
+                </div>
+            </div>
+
+            <!-- 8. Dodge Hellcat -->
+            <div class="car">
+                <span class="badge sold">SOLD</span>
+                <div class="image-container" onclick="openCarDetails('Dodge Hellcat', '₦98,000,000', 'images/Hellcat.jpg', 'Nigerian Used (Mint Condition)', 'Automatic / Manual Mode', 'Petrol Supercharged', 'Aggressive modern American muscle. Extreme 700+ horsepower tire-burning capability.')">
+                    <img src="images/Hellcat.jpg" alt="Dodge Hellcat">
+                </div>
+                <div class="car-info">
+                    <p><strong>Dodge Hellcat</strong></p>
+                    <p>₦98,000,000</p>
+                    <button class="btn" onclick="openCarDetails('Dodge Hellcat', '₦98,000,000', 'images/Hellcat.jpg', 'Nigerian Used (Mint Condition)', 'Automatic / Manual Mode', 'Petrol Supercharged', 'Aggressive modern American muscle. Extreme 700+ horsepower tire-burning capability.')">Enquire</button>
+                </div>
+            </div>
+
+            <!-- 10. Tesla Cybertruck -->
+            <div class="car">
+                <span class="badge sold">SOLD</span>
+                <div class="image-container" onclick="openCarDetails('Tesla Cybertruck', '₦230,000,000', 'images/CyberTruck.avif', 'Brand New', 'Single-Speed Fixed Gear', '100% Fully Electric', 'Futuristic stainless-steel exoskeleton armored truck. Fast acceleration with massive utility pull power.')">
+                    <img src="images/CyberTruck.avif" alt="Tesla Cybertruck">
+                </div>
+                <div class="car-info">
+                    <p><strong>Tesla Cybertruck</strong></p>
+                    <p>₦230,000,000</p>
+                    <button class="btn" onclick="openCarDetails('Tesla Cybertruck', '₦230,000,000', 'images/CyberTruck.avif', 'Brand New', 'Single-Speed Fixed Gear', '100% Fully Electric', 'Futuristic stainless-steel exoskeleton armored truck. Fast acceleration with massive utility pull power.')">Enquire</button>
+                </div>
+            </div>
+
+            <!-- 18. Chevrolet Camaro -->
+            <div class="car">
+                <span class="badge sold">SOLD</span>
+                <div class="image-container" onclick="openCarDetails('Chevrolet Camaro', '₦60,000,000', 'images/Camaro.jfif', 'Foreign Used (Tokunbo)', 'Automatic', 'Petrol', 'Sharp handling sport coupe muscle layout. Highly reactive steering setups.')">
+                    <img src="images/Camaro.jfif" alt="Chevrolet Camaro">
+                </div>
+                <div class="car-info">
+                    <p><strong>Chevrolet Camaro</strong></p>
+                    <p>₦60,000,000</p>
+                    <button class="btn" onclick="openCarDetails('Chevrolet Camaro', '₦60,000,000', 'images/Camaro.jfif', 'Foreign Used (Tokunbo)', 'Automatic', 'Petrol', 'Sharp handling sport coupe muscle layout. Highly reactive steering setups.')">Enquire</button>
+                </div>
+            </div>
+
+            <!-- 19. Range Rover Luxury -->
+            <div class="car">
+                <span class="badge sold">SOLD</span>
+                <div class="image-container" onclick="openCarDetails('Range Rover Luxury', '₦550,000,000', 'images/Rover.jpg', 'Foreign Used (Mint)', 'Automatic', 'Petrol V8', 'Autobiography ultra luxury cabin specs. Equipped with dynamic air lowering suspension systems.')">
+                    <img src="images/Rover.jpg" alt="Range Rover Luxury">
+                </div>
+                <div class="car-info">
+                    <p><strong>Range-Rover Luxury</strong></p>
+                    <p>₦550,000,000</p>
+                    <button class="btn" onclick="openCarDetails('Range Rover Luxury', '₦550,000,000', 'images/Rover.jpg', 'Foreign Used (Mint)', 'Automatic', 'Petrol V8', 'Autobiography ultra luxury cabin specs. Equipped with dynamic air lowering suspension systems.')">Enquire</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. FULL-SCREEN SIDE-BY-SIDE PROFILE VIEW -->
+<div id="details-view-page">
+    <header style="text-align: center; padding: 40px 20px;">
+        <!-- FIXED: Reverted id to dyn-header-title to match script logic, or let JavaScript track it properly -->
+        <h1 id="dyn-header-title">Vehicle Model</h1>
+        <p>Premium Vehicle Profile</p>
+    </header>
+
+    <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+        <!-- Back navigation links -->
+        <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+            <button onclick="closeCarDetails()" class="btn" style="width: auto; cursor: pointer; margin: 0;">← Back to Showroom List</button>
+            <a href="../index.html" class="btn-secondary" style="margin: 0; padding: 15px 24px;">Exit to Dashboard</a>
+        </div>
+
+        <div class="details-grid">
+            <!-- Left Panel: Oversized Full View Display Frame with Active Mouse-Tracking Zoom Listener -->
+            <div class="large-showcase-frame" id="zoom-frame">
+                <img id="dyn-image" src="" alt="Vehicle Showcase">
+            </div>
+
+            <!-- Right Panel: Original Specification Technical Sheet Box -->
+            <div class="specs-panel">
+                <div>
+                    <h2>Vehicle Specifications</h2>
+                    <div class="large-price-tag" id="dyn-price">₦0,000,000</div>
+                    
+                    <table class="spec-table">
+                        <tr>
+                            <td class="spec-label">Condition</td>
+                            <td class="spec-value" id="dyn-condition">Loading...</td>
+                        </tr>
+                        <tr>
+                            <td class="spec-label">Transmission</td>
+                            <td class="spec-value" id="dyn-transmission">Loading...</td>
+                        </tr>
+                        <tr>
+                            <td class="spec-label">Fuel Type</td>
+                            <td class="spec-value" id="dyn-fuel">Loading...</td>
+                        </tr>
+                        <tr>
+                            <td class="spec-label">Engine Drive</td>
+                            <td class="spec-value">Certified / Tested</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- WhatsApp API Conversion Trigger Button -->
+                <a id="dyn-whatsapp-link" href="#" target="_blank" class="btn" style="display: block; text-align: center; text-decoration: none;">
+                    Secure This Vehicle Via WhatsApp
+                </a>
+            </div>
+
+            <!-- Bottom Container: Extended Feature Descriptions Placed Underneath Both Panels -->
+            <div class="description-box">
+                <h2>Vehicle Overview & Features</h2>
+                <p id="dyn-description">
+                    Loading detailed operational parameters and custom vehicle specs...
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer style="text-align: center; padding: 30px 20px; margin-top: 50px; border-top: 1px solid rgba(255,255,255,0.1);">
+    <p>© 2026 Apex Autos. All rights reserved.</p>
+    <div style="margin-top: 15px;">
+        <a href="../index.html" class="btn-secondary">← Back to Dashboard</a>
+    </div>
+</footer>
+
+
+<!-- RE-ROUTING ANIMATION SCRIPT & ON-DEMAND ENGINE -->
+<script>
+    // CONTROLLED CLICK-TO-ZOOM ENGINE
+    const zoomFrame = document.getElementById('zoom-frame');
+    const zoomImage = document.getElementById('dyn-image');
+    let isHolding = false;
+
+    // Trigger Zoom On Mouse Down (Click and Hold)
+    zoomFrame.addEventListener('mousedown', (e) => {
+        isHolding = true;
+        zoomFrame.classList.add('is-zoomed');
+        updateZoomPosition(e);
+    });
+
+    // Handle Live Cursor Positioning while holding the click down
+    zoomFrame.addEventListener('mousemove', (e) => {
+        if (!isHolding) return; 
+        updateZoomPosition(e);
+    });
+
+    // Release Zoom cleanly on Mouse Up
+    zoomFrame.addEventListener('mouseup', () => {
+        isHolding = false;
+        zoomFrame.classList.remove('is-zoomed');
+        zoomImage.style.transformOrigin = 'center center';
+    });
+
+    // Safety measure: clean up zoom if the mouse exits the image boundary while clicked
+    zoomFrame.addEventListener('mouseleave', () => {
+        isHolding = false;
+        zoomFrame.classList.remove('is-zoomed');
+        zoomImage.style.transformOrigin = 'center center';
+    });
+
+    // Helper math tool mapping spatial mouse coordinates directly over image scaling vectors
+    function updateZoomPosition(e) {
+        const rect = zoomFrame.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const xPercent = (x / rect.width) * 100;
+        const yPercent = (y / rect.height) * 100;
+
+        zoomImage.style.transformOrigin = `${xPercent}% ${yPercent}%`;
+    }
+
+
+    function openCarDetails(title, price, carImage, condition, transmission, fuel, description) {
+    // FIXED BUG: changed element targets to match the elements declared in your HTML ('dyn-header-title', 'showroom-view-page', 'details-view-page')
+    document.getElementById('dyn-header-title').innerText = title;
+    document.getElementById('dyn-price').innerText = price;
+    document.getElementById('dyn-condition').innerText = condition;
+    document.getElementById('dyn-transmission').innerText = transmission;
+    document.getElementById('dyn-fuel').innerText = fuel;
+    document.getElementById('dyn-description').innerText = description;
+
+    document.getElementById('dyn-image').src = carImage; 
+
+    // Update the WhatsApp routing link
+    let currentDomain = window.location.origin + window.location.pathname.replace(/[^\/]*$/, '');
+    let messageText = `Hello Apex Autos, I am interested in inquiring about the *${title}* listed at *${price}*.\n\n` +
+                      `Vehicle Image Reference:\n${currentDomain}${carImage}`;
+                      
+    document.getElementById('dyn-whatsapp-link').href = "https://wa.me/2349128705392?text=" + encodeURIComponent(messageText);
+
+    // FIXED BUG: Matched view switcher container IDs precisely
+    document.getElementById('showroom-view-page').style.display = 'none';
+    document.getElementById('details-view-page').style.display = 'block';
+    
+    // Smoothly scroll back to the top of the details panel
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeCarDetails() {
+        // Switch interfaces back to global list setup states
+        document.getElementById('showroom-view-page').style.display = 'block';
+        document.getElementById('details-view-page').style.display = 'none';
+        document.getElementById('page-title').innerText = "Apex Autos Showroom";
+        
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+</script>
+</body>
+</html>
